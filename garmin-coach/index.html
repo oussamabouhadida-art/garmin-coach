@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GarminCoach — Smart Training Planner</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Sidebar Navigation -->
+  <nav id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="14" stroke="#00D4AA" stroke-width="3"/>
+          <path d="M10 20 L14 12 L18 17 L22 10" stroke="#00D4AA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="logo-text">GarminCoach</span>
+      </div>
+    </div>
+    <ul class="nav-links">
+      <li class="nav-item active" data-page="dashboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Dashboard</span>
+      </li>
+      <li class="nav-item" data-page="profile">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Athlete Profile</span>
+      </li>
+      <li class="nav-item" data-page="history">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+        <span>Activity History</span>
+      </li>
+      <li class="nav-item" data-page="wod">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5h11M6.5 17.5h11M4 6.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5zM20 6.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM4 22a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5zM20 22a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6.5 6.5v11M17.5 6.5v11"/></svg>
+        <span>Workout of the Day</span>
+      </li>
+      <li class="nav-item" data-page="training-plan">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        <span>Training Plans</span>
+      </li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="sync-status">
+        <div class="sync-dot"></div>
+        <span>Garmin Synced</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main id="main-content">
+    <!-- Dashboard Page -->
+    <section id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div>
+          <h1>Dashboard</h1>
+          <p class="subtitle">Weekly training overview</p>
+        </div>
+        <div class="header-actions">
+          <span class="date-display" id="current-date"></span>
+        </div>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(0,212,170,0.15); color: #00D4AA;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-activities">0</span>
+            <span class="stat-label">Activities This Week</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(99,102,241,0.15); color: #6366F1;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-duration">0h</span>
+            <span class="stat-label">Training Time</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(245,158,11,0.15); color: #F59E0B;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-calories">0</span>
+            <span class="stat-label">Calories Burned</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background: rgba(239,68,68,0.15); color: #EF4444;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-avg-hr">0</span>
+            <span class="stat-label">Avg Heart Rate</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Weekly Training Volume</h3>
+          <canvas id="chart-weekly-volume"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Sport Distribution</h3>
+          <canvas id="chart-sport-distribution"></canvas>
+        </div>
+      </div>
+
+      <!-- HR Zones Chart -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Heart Rate Zones (This Week)</h3>
+          <canvas id="chart-hr-zones"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Training Load Trend</h3>
+          <canvas id="chart-training-load"></canvas>
+        </div>
+      </div>
+
+      <!-- Recent Activities -->
+      <div class="card">
+        <h3>Recent Activities</h3>
+        <div class="activity-list" id="recent-activities"></div>
+      </div>
+    </section>
+
+    <!-- Profile Page -->
+    <section id="page-profile" class="page">
+      <div class="page-header">
+        <div>
+          <h1>Athlete Profile</h1>
+          <p class="subtitle">Manage your personal data and training preferences</p>
+        </div>
+      </div>
+
+      <div class="profile-grid">
+        <div class="card profile-card">
+          <div class="profile-avatar">
+            <div class="avatar-circle">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <h2 id="profile-display-name">Athlete</h2>
+            <p class="text-muted" id="profile-display-sport">Multi-sport athlete</p>
+          </div>
+
+          <form id="profile-form" class="profile-form">
+            <div class="form-section">
+              <h4>Personal Information</h4>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="profile-name">Full Name</label>
+                  <input type="text" id="profile-name" value="Marc Dupont">
+                </div>
+                <div class="form-group">
+                  <label for="profile-age">Age</label>
+                  <input type="number" id="profile-age" value="41">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="profile-weight">Weight (kg)</label>
+                  <input type="number" id="profile-weight" value="102" step="0.1">
+                </div>
+                <div class="form-group">
+                  <label for="profile-height">Height (cm)</label>
+                  <input type="number" id="profile-height" value="194">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="profile-rhr">Resting Heart Rate (bpm)</label>
+                  <input type="number" id="profile-rhr" value="58">
+                </div>
+                <div class="form-group">
+                  <label for="profile-max-hr">Max Heart Rate (bpm)</label>
+                  <input type="number" id="profile-max-hr" value="179">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h4>Training Preferences</h4>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="profile-ftp">FTP — Cycling (watts)</label>
+                  <input type="number" id="profile-ftp" value="220">
+                </div>
+                <div class="form-group">
+                  <label for="profile-run-pace">Easy Run Pace (min/km)</label>
+                  <input type="text" id="profile-run-pace" value="5:45">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="profile-sports">Active Sports</label>
+                <div class="checkbox-group" id="profile-sports">
+                  <label class="checkbox-label"><input type="checkbox" value="crossfit" checked> CrossFit</label>
+                  <label class="checkbox-label"><input type="checkbox" value="running" checked> Running</label>
+                  <label class="checkbox-label"><input type="checkbox" value="cycling" checked> Cycling</label>
+                  <label class="checkbox-label"><input type="checkbox" value="swimming" checked> Swimming</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="profile-goal">Current Training Goal</label>
+                <select id="profile-goal">
+                  <option value="general">General Fitness</option>
+                  <option value="half-marathon" selected>Half-Marathon Preparation</option>
+                  <option value="triathlon">Triathlon Preparation</option>
+                  <option value="swimrun">SwimRun Preparation</option>
+                  <option value="crossfit-comp">CrossFit Competition</option>
+                  <option value="weight-loss">Weight Management</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="profile-experience">Experience Level</label>
+                  <select id="profile-experience">
+                    <option value="beginner">Beginner</option>
+                    <option value="intermediate" selected>Intermediate</option>
+                    <option value="advanced">Advanced</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="profile-weekly-hours">Available Hours/Week</label>
+                  <input type="number" id="profile-weekly-hours" value="10">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h4>Garmin Metrics</h4>
+              <div class="garmin-metrics-grid">
+                <div class="metric-display">
+                  <span class="metric-value" id="metric-vo2max">46</span>
+                  <span class="metric-label">VO2 Max</span>
+                </div>
+                <div class="metric-display">
+                  <span class="metric-value" id="metric-training-status">Productive</span>
+                  <span class="metric-label">Training Status</span>
+                </div>
+                <div class="metric-display">
+                  <span class="metric-value" id="metric-body-battery">72</span>
+                  <span class="metric-label">Body Battery</span>
+                </div>
+                <div class="metric-display">
+                  <span class="metric-value" id="metric-stress">28</span>
+                  <span class="metric-label">Stress Level</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Save Profile</button>
+              <button type="button" class="btn btn-secondary" id="btn-reset-profile">Reset to Default</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Training Schedule</h3>
+          <div class="weekly-schedule">
+            <div class="schedule-day">
+              <span class="day-label">Mon</span>
+              <span class="day-activity cf">CrossFit</span>
+            </div>
+            <div class="schedule-day">
+              <span class="day-label">Tue</span>
+              <span class="day-activity run">Running</span>
+            </div>
+            <div class="schedule-day">
+              <span class="day-label">Wed</span>
+              <span class="day-activity cf">CrossFit</span>
+            </div>
+            <div class="schedule-day">
+              <span class="day-label">Thu</span>
+              <span class="day-activity run">Running</span>
+            </div>
+            <div class="schedule-day">
+              <span class="day-label">Fri</span>
+              <span class="day-activity cf">CrossFit</span>
+            </div>
+            <div class="schedule-day">
+              <span class="day-label">Sat</span>
+              <span class="day-activity bike">Cycling / Swim</span>
+            </div>
+            <div class="schedule-day rest">
+              <span class="day-label">Sun</span>
+              <span class="day-activity">Rest / Active Recovery</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Activity History Page -->
+    <section id="page-history" class="page">
+      <div class="page-header">
+        <div>
+          <h1>Activity History</h1>
+          <p class="subtitle">Simulated Garmin data from the last 4 weeks</p>
+        </div>
+        <div class="header-actions">
+          <select id="history-filter" class="filter-select">
+            <option value="all">All Sports</option>
+            <option value="crossfit">CrossFit</option>
+            <option value="running">Running</option>
+            <option value="cycling">Cycling</option>
+            <option value="swimming">Swimming</option>
+          </select>
+        </div>
+      </div>
+      <div class="activity-list full" id="full-activity-list"></div>
+    </section>
+
+    <!-- WoD Page -->
+    <section id="page-wod" class="page">
+      <div class="page-header">
+        <div>
+          <h1>Workout of the Day</h1>
+          <p class="subtitle">Personalized training based on your profile and recovery</p>
+        </div>
+      </div>
+
+      <!-- WoD Generator -->
+      <div class="wod-generator">
+        <div class="card wod-config">
+          <h3>Configure Your Workout</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="wod-type">Workout Type</label>
+              <select id="wod-type">
+                <option value="auto">Auto (Based on Schedule)</option>
+                <option value="crossfit">CrossFit WoD</option>
+                <option value="weightlifting">Weightlifting</option>
+                <option value="running">Running Session</option>
+                <option value="cycling">Cycling (Trainer)</option>
+                <option value="swimming">Swimming</option>
+                <option value="hiit">HIIT / Metcon</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="wod-duration">Duration (minutes)</label>
+              <select id="wod-duration">
+                <option value="30">30 min</option>
+                <option value="45">45 min</option>
+                <option value="60" selected>60 min</option>
+                <option value="75">75 min</option>
+                <option value="90">90 min</option>
+                <option value="120">120 min</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="wod-intensity">Intensity</label>
+              <select id="wod-intensity">
+                <option value="easy">Easy / Recovery</option>
+                <option value="moderate" selected>Moderate</option>
+                <option value="hard">Hard</option>
+                <option value="competition">Competition Pace</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="wod-equipment">Equipment Available</label>
+              <select id="wod-equipment">
+                <option value="full-gym" selected>Full Gym / Box</option>
+                <option value="home-basic">Home (Basic)</option>
+                <option value="home-trainer">Home + Bike Trainer</option>
+                <option value="outdoor">Outdoor Only</option>
+                <option value="pool">Pool Access</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="wod-focus">Focus Area (optional)</label>
+            <select id="wod-focus">
+              <option value="none">No Specific Focus</option>
+              <option value="upper">Upper Body</option>
+              <option value="lower">Lower Body</option>
+              <option value="core">Core & Midline</option>
+              <option value="cardio">Cardiovascular</option>
+              <option value="olympic">Olympic Lifts</option>
+              <option value="gymnastics">Gymnastics Skills</option>
+              <option value="endurance">Endurance</option>
+              <option value="speed">Speed / Intervals</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-generate" id="btn-generate-wod">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            Generate Workout
+          </button>
+        </div>
+
+        <div class="card wod-result" id="wod-result" style="display:none;">
+          <!-- Generated workout goes here -->
+        </div>
+
+        <div class="card wod-readiness">
+          <h3>Today's Readiness</h3>
+          <div class="readiness-grid">
+            <div class="readiness-item">
+              <div class="readiness-bar">
+                <div class="readiness-fill" style="width: 72%; background: #00D4AA;"></div>
+              </div>
+              <span class="readiness-label">Body Battery</span>
+              <span class="readiness-value">72%</span>
+            </div>
+            <div class="readiness-item">
+              <div class="readiness-bar">
+                <div class="readiness-fill" style="width: 85%; background: #6366F1;"></div>
+              </div>
+              <span class="readiness-label">Sleep Score</span>
+              <span class="readiness-value">85</span>
+            </div>
+            <div class="readiness-item">
+              <div class="readiness-bar">
+                <div class="readiness-fill" style="width: 28%; background: #F59E0B;"></div>
+              </div>
+              <span class="readiness-label">Stress Level</span>
+              <span class="readiness-value">28</span>
+            </div>
+            <div class="readiness-item">
+              <div class="readiness-bar">
+                <div class="readiness-fill" style="width: 65%; background: #EF4444;"></div>
+              </div>
+              <span class="readiness-label">Training Load</span>
+              <span class="readiness-value">Medium</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Training Plans Page -->
+    <section id="page-training-plan" class="page">
+      <div class="page-header">
+        <div>
+          <h1>Training Plans</h1>
+          <p class="subtitle">Structured programs for race preparation</p>
+        </div>
+      </div>
+
+      <div class="plans-grid">
+        <div class="plan-card">
+          <div class="plan-badge running">Running</div>
+          <h3>Half-Marathon Plan</h3>
+          <p>12-week progressive plan targeting sub 1:55 finish time. Combines base building, tempo runs, and long runs with CrossFit integration.</p>
+          <div class="plan-meta">
+            <span>12 weeks</span>
+            <span>4-5 runs/week</span>
+            <span>Peak: 55 km/week</span>
+          </div>
+          <button class="btn btn-secondary btn-view-plan" data-plan="half-marathon">View Plan</button>
+        </div>
+
+        <div class="plan-card">
+          <div class="plan-badge triathlon">Triathlon</div>
+          <h3>Olympic Triathlon Plan</h3>
+          <p>16-week plan for Olympic distance (1.5k swim / 40k bike / 10k run). Balanced training across all three disciplines with brick sessions.</p>
+          <div class="plan-meta">
+            <span>16 weeks</span>
+            <span>6-8 sessions/week</span>
+            <span>8-12 hrs/week</span>
+          </div>
+          <button class="btn btn-secondary btn-view-plan" data-plan="triathlon">View Plan</button>
+        </div>
+
+        <div class="plan-card">
+          <div class="plan-badge swimrun">SwimRun</div>
+          <h3>SwimRun Prep Plan</h3>
+          <p>10-week plan for SwimRun events. Focus on run-swim transitions, open water adaptation, and building specific endurance.</p>
+          <div class="plan-meta">
+            <span>10 weeks</span>
+            <span>5-6 sessions/week</span>
+            <span>7-10 hrs/week</span>
+          </div>
+          <button class="btn btn-secondary btn-view-plan" data-plan="swimrun">View Plan</button>
+        </div>
+
+        <div class="plan-card">
+          <div class="plan-badge crossfit">CrossFit</div>
+          <h3>CrossFit Competition Prep</h3>
+          <p>8-week strength and conditioning cycle. Focus on Olympic lifts, gymnastics skills, and metcon capacity for competitive CrossFit.</p>
+          <div class="plan-meta">
+            <span>8 weeks</span>
+            <span>5-6 sessions/week</span>
+            <span>8-10 hrs/week</span>
+          </div>
+          <button class="btn btn-secondary btn-view-plan" data-plan="crossfit-comp">View Plan</button>
+        </div>
+      </div>
+
+      <div class="card" id="plan-detail" style="display:none;">
+        <div class="plan-detail-header">
+          <h3 id="plan-detail-title"></h3>
+          <button class="btn btn-secondary" id="btn-close-plan">Close</button>
+        </div>
+        <div id="plan-detail-content"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/workouts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
